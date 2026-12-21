@@ -1,0 +1,49 @@
+{
+  "version": "MRR-churn-GBT-v1.0",
+  "fecha": "2026-12-10",
+  "algoritmo": "HistGradientBoostingClassifier + calibración isotónica (cv = 5)",
+  "hiperparametros": {
+    "learning_rate": 0.1,
+    "max_depth": null
+  },
+  "semilla": 42,
+  "umbral": 0.32,
+  "variables_entrada": [
+    "Age",
+    "Gender",
+    "Tenure",
+    "Usage Frequency",
+    "Support Calls",
+    "Payment Delay",
+    "Subscription Type",
+    "Contract Length",
+    "Total Spend",
+    "Last Interaction"
+  ],
+  "preprocesamiento": "MICE → Yeo-Johnson (Support Calls) + Z-score (numéricas) · ordinal + Z-score (Subscription, Contract) · one-hot N-1 (Gender)",
+  "datos_entrenamiento": {
+    "archivo": "Training_data-1.csv",
+    "sha256": "ddef5342f71b7fd8bfa9726e449b598e55608c0c9ea549e71ff75caaf6e13fbd",
+    "filas": 149394,
+    "tasa_churn": 0.2539
+  },
+  "rango_esperado_AUC_ROC": [
+    0.9968,
+    1.0
+  ],
+  "rango_esperado_Recall": [
+    0.9883,
+    0.9987
+  ],
+  "metricas_prueba_20pct": {
+    "AUC_ROC": 1.0,
+    "Recall": 1.0,
+    "Brier": 4e-05
+  },
+  "limitaciones": [
+    "El rendimiento depende de 5 reglas deterministas del generador; sin ellas el AUC cae a la zona de ruido.",
+    "Si el archivo ciego no sigue esas reglas, el rendimiento caerá: vigilar el PSI (< 0.10 estable).",
+    "Cloud no existe en el dataset; los supuestos económicos se sensibilizan en el Avance 3."
+  ],
+  "sha256_modelo": "d4fe1b8c0d495b0705cc56f70f0ee04e808f0d65e1e3c784e5da24ae68f7f858"
+}

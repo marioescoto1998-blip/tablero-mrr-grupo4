@@ -9,8 +9,20 @@ import numpy as np
 import pandas as pd
 
 AQUI = Path(__file__).resolve().parent
-RUTA_MODELO = AQUI / "modelo" / "MRR-churn-GBT-v1.0.joblib"
-RUTA_DATOS = AQUI / "datos" / "Training_data-1.csv"
+
+
+def buscar(nombre, carpetas=("datos", "modelo", ".")):
+    """Encuentra un archivo en datos/, modelo/ o la raíz del repositorio (según cómo se haya subido a GitHub)."""
+    for c in carpetas:
+        ruta = AQUI / c / nombre
+        if ruta.exists():
+            return ruta
+    hallados = list(AQUI.rglob(nombre))
+    return hallados[0] if hallados else AQUI / carpetas[0] / nombre
+
+
+RUTA_MODELO = buscar("MRR-churn-GBT-v1.0.joblib", ("modelo", ".", "datos"))
+RUTA_DATOS = buscar("Training_data-1.csv")
 
 # ---------- Parámetros congelados del entrenamiento (no se recalculan con datos nuevos) ----------
 UMBRAL = 0.32

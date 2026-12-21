@@ -15,7 +15,7 @@ import streamlit as st
 import motor as m
 
 AZUL, CIAN, GRIS, ROJO = "#002D72", "#00FFFF", "#A7A9AC", "#C8102E"
-D = m.AQUI / "datos"
+FALTAN = [f for f in ["fases.json", "diag.json", "benchmark.json", "MRR-churn-GBT-v1.0.joblib"] if not m.buscar(f, ("datos", "modelo", ".")).exists()]
 st.set_page_config(page_title="MRR Churn · Grupo 4", page_icon="📉", layout="wide")
 st.markdown(f"""<style>
 .block-container{{padding-top:1.4rem;max-width:1400px}}
@@ -86,9 +86,15 @@ def modelo():
     return m.cargar_modelo()
 
 
+if FALTAN:
+    st.error("Faltan estos archivos en el repositorio de GitHub: " + ", ".join(FALTAN)
+             + ". Súbalos (dentro de la carpeta datos/ o modelo/, o en la raíz) y la app se actualiza sola.")
+    st.stop()
+
+
 @st.cache_data
 def leer_json(nombre):
-    return json.loads((D / nombre).read_text(encoding="utf-8"))
+    return json.loads(m.buscar(nombre).read_text(encoding="utf-8"))
 
 
 F, DG, B = leer_json("fases.json"), leer_json("diag.json"), leer_json("benchmark.json")
@@ -332,7 +338,7 @@ else:
     if subido is not None:
         contenido, nombre = subido.getvalue(), subido.name
     elif st.session_state.get("demo"):
-        contenido, nombre = (D / "ejemplo_archivo_ciego.csv").read_bytes(), "ejemplo_archivo_ciego.csv"
+        contenido, nombre = m.buscar("ejemplo_archivo_ciego.csv").read_bytes(), "ejemplo_archivo_ciego.csv"
     else:
         st.info("Suba el archivo del docente para ver la predicción y el impacto financiero en tiempo real.")
         st.stop()
